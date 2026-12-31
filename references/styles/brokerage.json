@@ -1,0 +1,83 @@
+{
+  "name": "brokerage",
+  "display_name": "Brokerage / Equity Research & IB Style (券商研报分析风格)",
+  "description": "Data-first institutional research style combining deep navy and champagne gold accents, double-tone headers, numbered financial exhibits, zebra comparison tables, and rigorous data sourcing.",
+  "palette": {
+    "canvas": "#FFFFFF",
+    "cover_bg": "#0F2B5B",
+    "cover_text": "#FFFFFF",
+    "cover_subtext": "#CBD5E1",
+    "primary": "#0F2B5B",
+    "secondary": "#2B5B9E",
+    "accent": "#B8860B",
+    "surface": "#F5F7FA",
+    "surface_alt": "#F8FAFC",
+    "border": "#CBD5E1",
+    "text_primary": "#1E293B",
+    "text_muted": "#64748B",
+    "highlight_row": "#EBF1F8",
+    "semantic": {
+      "positive": "#B91C1C",
+      "warning": "#B8860B",
+      "negative": "#0E7A4B"
+    },
+    "chart_series": [
+      "#0F2B5B",
+      "#B8860B",
+      "#2B5B9E",
+      "#8B1E3F",
+      "#64748B",
+      "#94A3B8"
+    ]
+  },
+  "typography": {
+    "font_latin": "Arial",
+    "font_cjk": "Noto Sans CJK SC",
+    "font_title_latin": "Arial",
+    "font_title_cjk": "Noto Sans CJK SC",
+    "sizes": {
+      "cover_title": 32,
+      "cover_subtitle": 15,
+      "title": 18.5,
+      "kicker": 9.5,
+      "section_header": 12.5,
+      "card_title": 12,
+      "body": 10,
+      "table": 9.2,
+      "kpi_value": 26,
+      "kpi_label": 9,
+      "footnote": 8
+    }
+  },
+  "chrome": {
+    "header_style": "double_tone_rule",
+    "top_accent_bar": false,
+    "top_accent_height": 0.0,
+    "title_mode": "action_title",
+    "show_kicker": true,
+    "show_tracker": true,
+    "show_footer_rule": true,
+    "brand_label": "行业深度研究",
+    "source_prefix": "资料来源："
+  },
+  "components": {
+    "card_style": "flat_hairline",
+    "corner_radius": 0.0,
+    "table_style": "institutional_zebra"
+  },
+  "layout": {
+    "slide_width": 13.333,
+    "slide_height": 7.5,
+    "margin_x": 0.56,
+    "header_height": 1.20,
+    "footer_height": 0.46,
+    "gutter": 0.24,
+    "density": "high"
+  },
+  "chart": {
+    "grid_axis": "y",
+    "highlight_mode": "multi_series_institutional",
+    "direct_labels": true,
+    "dpi": 300
+  }
+}

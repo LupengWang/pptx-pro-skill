@@ -1,0 +1,83 @@
+{
+  "name": "mckinsey",
+  "display_name": "McKinsey / MBB Consulting Style (麦肯锡咨询风格)",
+  "description": "Answer-first strategic consulting style with deep navy authority, electric blue focal emphasis, crisp hairline dividers, and generous executive whitespace.",
+  "palette": {
+    "canvas": "#FFFFFF",
+    "cover_bg": "#051C2C",
+    "cover_text": "#FFFFFF",
+    "cover_subtext": "#B8D0E6",
+    "primary": "#051C2C",
+    "secondary": "#0077C8",
+    "accent": "#00A9F4",
+    "surface": "#F4F6F9",
+    "surface_alt": "#FAFBFC",
+    "border": "#D0D7DE",
+    "text_primary": "#1A202C",
+    "text_muted": "#64748B",
+    "highlight_row": "#E6F2FA",
+    "semantic": {
+      "positive": "#0E7A4B",
+      "warning": "#C87A19",
+      "negative": "#B91C1C"
+    },
+    "chart_series": [
+      "#051C2C",
+      "#0077C8",
+      "#00A9F4",
+      "#8FA3B5",
+      "#CBD5E1",
+      "#D97706"
+    ]
+  },
+  "typography": {
+    "font_latin": "Arial",
+    "font_cjk": "Noto Sans CJK SC",
+    "font_title_latin": "Georgia",
+    "font_title_cjk": "Noto Sans CJK SC",
+    "sizes": {
+      "cover_title": 34,
+      "cover_subtitle": 16,
+      "title": 19,
+      "kicker": 9.5,
+      "section_header": 13,
+      "card_title": 12.5,
+      "body": 10.5,
+      "table": 9.5,
+      "kpi_value": 28,
+      "kpi_label": 9.5,
+      "footnote": 8
+    }
+  },
+  "chrome": {
+    "header_style": "clean_rule",
+    "top_accent_bar": false,
+    "top_accent_height": 0.0,
+    "title_mode": "action_title",
+    "show_kicker": true,
+    "show_tracker": false,
+    "show_footer_rule": true,
+    "brand_label": "STRATEGIC BRIEFING",
+    "source_prefix": "资料来源："
+  },
+  "components": {
+    "card_style": "top_bar_card",
+    "corner_radius": 0.0,
+    "table_style": "horizontal_rules"
+  },
+  "layout": {
+    "slide_width": 13.333,
+    "slide_height": 7.5,
+    "margin_x": 0.62,
+    "header_height": 1.24,
+    "footer_height": 0.48,
+    "gutter": 0.28,
+    "density": "medium"
+  },
+  "chart": {
+    "grid_axis": "none",
+    "highlight_mode": "focal_emphasis",
+    "direct_labels": true,
+    "dpi": 300
+  }
+}

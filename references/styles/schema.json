@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PPTX-Pro StyleToken Specification",
+  "description": "Design-token schema shared by deck_engine.py, chart_studio.py, qa_inspector.py, and the dynamic verbal style compiler.",
+  "type": "object",
+  "required": ["name", "display_name", "palette", "typography", "chrome", "components", "layout", "chart"],
+  "properties": {
+    "name": { "type": "string" },
+    "display_name": { "type": "string" },
+    "description": { "type": "string" },
+    "palette": {
+      "type": "object",
+      "required": ["canvas", "cover_bg", "cover_text", "cover_subtext", "primary", "secondary", "accent", "surface", "surface_alt", "border", "text_primary", "text_muted", "semantic", "chart_series"],
+      "properties": {
+        "canvas": { "type": "string" },
+        "cover_bg": { "type": "string" },
+        "cover_text": { "type": "string" },
+        "cover_subtext": { "type": "string" },
+        "primary": { "type": "string" },
+        "secondary": { "type": "string" },
+        "accent": { "type": "string" },
+        "surface": { "type": "string" },
+        "surface_alt": { "type": "string" },
+        "border": { "type": "string" },
+        "text_primary": { "type": "string" },
+        "text_muted": { "type": "string" },
+        "highlight_row": { "type": "string" },
+        "semantic": {
+          "type": "object",
+          "properties": {
+            "positive": { "type": "string" },
+            "warning": { "type": "string" },
+            "negative": { "type": "string" }
+          }
+        },
+        "chart_series": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 4
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": ["font_latin", "font_cjk", "sizes"],
+      "properties": {
+        "font_latin": { "type": "string" },
+        "font_cjk": { "type": "string" },
+        "font_title_latin": { "type": "string" },
+        "font_title_cjk": { "type": "string" },
+        "sizes": {
+          "type": "object",
+          "properties": {
+            "cover_title": { "type": "number" },
+            "cover_subtitle": { "type": "number" },
+            "title": { "type": "number" },
+            "kicker": { "type": "number" },
+            "section_header": { "type": "number" },
+            "card_title": { "type": "number" },
+            "body": { "type": "number" },
+            "table": { "type": "number" },
+            "kpi_value": { "type": "number" },
+            "kpi_label": { "type": "number" },
+            "footnote": { "type": "number" }
+          }
+        }
+      }
+    },
+    "chrome": {
+      "type": "object",
+      "properties": {
+        "header_style": { "enum": ["clean_rule", "accent_pill", "double_tone_rule", "minimal_none"] },
+        "top_accent_bar": { "type": "boolean" },
+        "top_accent_height": { "type": "number" },
+        "title_mode": { "enum": ["action_title", "headline"] },
+        "show_kicker": { "type": "boolean" },
+        "show_tracker": { "type": "boolean" },
+        "show_footer_rule": { "type": "boolean" },
+        "brand_label": { "type": "string" },
+        "source_prefix": { "type": "string" }
+      }
+    },
+    "components": {
+      "type": "object",
+      "properties": {
+        "card_style": { "enum": ["flat_hairline", "top_bar_card", "header_band_card", "soft_rounded"] },
+        "corner_radius": { "type": "number" },
+        "table_style": { "enum": ["horizontal_rules", "institutional_zebra", "minimal_dark"] }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "slide_width": { "type": "number" },
+        "slide_height": { "type": "number" },
+        "margin_x": { "type": "number" },
+        "header_height": { "type": "number" },
+        "footer_height": { "type": "number" },
+        "gutter": { "type": "number" },
+        "density": { "enum": ["high", "medium", "low"] }
+      }
+    },
+    "chart": {
+      "type": "object",
+      "properties": {
+        "grid_axis": { "enum": ["y", "x", "both", "none"] },
+        "highlight_mode": { "enum": ["focal_emphasis", "multi_series_institutional", "vibrant_dark"] },
+        "direct_labels": { "type": "boolean" },
+        "dpi": { "type": "integer" }
+      }
+    }
+  }
+}

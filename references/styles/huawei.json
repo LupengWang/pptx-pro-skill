@@ -1,0 +1,83 @@
+{
+  "name": "huawei",
+  "display_name": "Huawei / Enterprise Tech Style (华为科技大厂风格)",
+  "description": "High-clarity structured enterprise brief style featuring disciplined signature red accents, carbon dark headers, modular zoned layouts, layered architectures, and explicit RAG governance.",
+  "palette": {
+    "canvas": "#FFFFFF",
+    "cover_bg": "#181B22",
+    "cover_text": "#FFFFFF",
+    "cover_subtext": "#C9CDD4",
+    "primary": "#C7000B",
+    "secondary": "#1D2129",
+    "accent": "#165DFF",
+    "surface": "#F4F6F9",
+    "surface_alt": "#F9FAFC",
+    "border": "#DCE0E6",
+    "text_primary": "#1D2129",
+    "text_muted": "#6B7280",
+    "highlight_row": "#FDF2F2",
+    "semantic": {
+      "positive": "#009A29",
+      "warning": "#E67700",
+      "negative": "#C7000B"
+    },
+    "chart_series": [
+      "#C7000B",
+      "#1D2129",
+      "#165DFF",
+      "#6B7280",
+      "#9CA3AF",
+      "#009A29"
+    ]
+  },
+  "typography": {
+    "font_latin": "Arial",
+    "font_cjk": "Noto Sans CJK SC",
+    "font_title_latin": "Arial",
+    "font_title_cjk": "Noto Sans CJK SC",
+    "sizes": {
+      "cover_title": 34,
+      "cover_subtitle": 16,
+      "title": 19,
+      "kicker": 9,
+      "section_header": 12.5,
+      "card_title": 12,
+      "body": 10,
+      "table": 9.5,
+      "kpi_value": 27,
+      "kpi_label": 9.5,
+      "footnote": 8
+    }
+  },
+  "chrome": {
+    "header_style": "accent_pill",
+    "top_accent_bar": true,
+    "top_accent_height": 0.06,
+    "title_mode": "action_title",
+    "show_kicker": false,
+    "show_tracker": true,
+    "show_footer_rule": true,
+    "brand_label": "内部公开",
+    "source_prefix": "数据来源："
+  },
+  "components": {
+    "card_style": "header_band_card",
+    "corner_radius": 0.02,
+    "table_style": "institutional_zebra"
+  },
+  "layout": {
+    "slide_width": 13.333,
+    "slide_height": 7.5,
+    "margin_x": 0.55,
+    "header_height": 1.12,
+    "footer_height": 0.44,
+    "gutter": 0.22,
+    "density": "high"
+  },
+  "chart": {
+    "grid_axis": "y",
+    "highlight_mode": "multi_series_institutional",
+    "direct_labels": true,
+    "dpi": 300
+  }
+}

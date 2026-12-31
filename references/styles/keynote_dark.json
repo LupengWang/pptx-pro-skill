@@ -1,0 +1,83 @@
+{
+  "name": "keynote_dark",
+  "display_name": "Keynote Dark / Executive Minimalist (极简发布会暗黑风格)",
+  "description": "High-impact product launch and keynote style with deep obsidian canvas, crisp luminous typography, generous negative space, and modern rounded bento surfaces.",
+  "palette": {
+    "canvas": "#0B0F19",
+    "cover_bg": "#060911",
+    "cover_text": "#F8FAFC",
+    "cover_subtext": "#94A3B8",
+    "primary": "#38BDF8",
+    "secondary": "#818CF8",
+    "accent": "#2DD4BF",
+    "surface": "#151C2C",
+    "surface_alt": "#1C2538",
+    "border": "#26334D",
+    "text_primary": "#F1F5F9",
+    "text_muted": "#94A3B8",
+    "highlight_row": "#1E2D45",
+    "semantic": {
+      "positive": "#34D399",
+      "warning": "#FBBF24",
+      "negative": "#F87171"
+    },
+    "chart_series": [
+      "#38BDF8",
+      "#818CF8",
+      "#2DD4BF",
+      "#F472B6",
+      "#FBBF24",
+      "#64748B"
+    ]
+  },
+  "typography": {
+    "font_latin": "Arial",
+    "font_cjk": "Noto Sans CJK SC",
+    "font_title_latin": "Arial",
+    "font_title_cjk": "Noto Sans CJK SC",
+    "sizes": {
+      "cover_title": 40,
+      "cover_subtitle": 18,
+      "title": 24,
+      "kicker": 10,
+      "section_header": 14,
+      "card_title": 14,
+      "body": 12,
+      "table": 10.5,
+      "kpi_value": 36,
+      "kpi_label": 10.5,
+      "footnote": 8.5
+    }
+  },
+  "chrome": {
+    "header_style": "minimal_none",
+    "top_accent_bar": false,
+    "top_accent_height": 0.0,
+    "title_mode": "headline",
+    "show_kicker": true,
+    "show_tracker": false,
+    "show_footer_rule": false,
+    "brand_label": "",
+    "source_prefix": "Source: "
+  },
+  "components": {
+    "card_style": "soft_rounded",
+    "corner_radius": 0.08,
+    "table_style": "minimal_dark"
+  },
+  "layout": {
+    "slide_width": 13.333,
+    "slide_height": 7.5,
+    "margin_x": 0.78,
+    "header_height": 1.18,
+    "footer_height": 0.45,
+    "gutter": 0.34,
+    "density": "low"
+  },
+  "chart": {
+    "grid_axis": "y",
+    "highlight_mode": "vibrant_dark",
+    "direct_labels": true,
+    "dpi": 300
+  }
+}
