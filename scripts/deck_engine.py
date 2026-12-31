@@ -54,8 +54,30 @@ def _deep_merge(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any
     return result
 
 
+_STYLE_ALIASES: Dict[str, str] = {
+    "enterprise_tech": "enterprise_tech",
+    "bigtech": "enterprise_tech",
+    "big_tech": "enterprise_tech",
+    "tech": "enterprise_tech",
+    "科技大厂": "enterprise_tech",
+    "huawei": "enterprise_tech",
+    "华为": "enterprise_tech",
+    "mckinsey": "mckinsey",
+    "mbb": "mckinsey",
+    "麦肯锡": "mckinsey",
+    "brokerage": "brokerage",
+    "research": "brokerage",
+    "ib": "brokerage",
+    "券商": "brokerage",
+    "研报": "brokerage",
+    "keynote_dark": "keynote_dark",
+    "keynote": "keynote_dark",
+    "dark": "keynote_dark",
+}
+
+
 def load_style(style: Union[str, Path, Dict[str, Any]] = "mckinsey") -> Dict[str, Any]:
-    """Load a StyleToken from preset name, JSON path, or custom dict."""
+    """Load a StyleToken from preset name/alias, JSON path, or custom dict."""
     default_path = STYLES_DIR / "mckinsey.json"
     with open(default_path, "r", encoding="utf-8") as f:
         base = json.load(f)
@@ -63,9 +85,10 @@ def load_style(style: Union[str, Path, Dict[str, Any]] = "mckinsey") -> Dict[str
     if isinstance(style, dict):
         return _deep_merge(base, style)
 
-    style_str = str(style)
-    candidate_preset = STYLES_DIR / f"{style_str}.json"
-    candidate_path = Path(style_str)
+    raw = str(style).strip()
+    resolved = _STYLE_ALIASES.get(raw.lower(), raw)
+    candidate_preset = STYLES_DIR / f"{resolved}.json"
+    candidate_path = Path(raw)
 
     if candidate_preset.exists():
         with open(candidate_preset, "r", encoding="utf-8") as f:
@@ -541,10 +564,10 @@ class DeckBuilder:
         self._set_slide_bg(slide, cover_bg)
 
         dark_cover = is_dark_color(cover_bg)
-        accent_bar_color = self.pal["primary"] if self.style["name"] == "huawei" else self.pal["accent"]
+        accent_bar_color = self.pal["primary"] if self.chrome.get("top_accent_bar") else self.pal["accent"]
 
         # Geometric architectural accent motif on right/left
-        if self.style["name"] == "huawei" or self.chrome.get("top_accent_bar"):
+        if self.chrome.get("top_accent_bar"):
             _add_rect(slide, Rect(0, 0, self.slide_w, 0.10), fill_hex=self.pal["primary"], border_hex=None, border_pt=0)
             _add_rect(slide, Rect(self.slide_w - 0.35, 0.10, 0.35, self.slide_h - 0.10),
                       fill_hex=blend_hex(cover_bg, self.pal["primary"], 0.25), border_hex=None, border_pt=0)
@@ -620,7 +643,7 @@ class DeckBuilder:
         bg = self.pal["cover_bg"]
         fg = self.pal["cover_text"]
         sub_fg = self.pal["cover_subtext"]
-        accent = self.pal["primary"] if self.style["name"] == "huawei" else self.pal["accent"]
+        accent = self.pal["primary"] if self.chrome.get("top_accent_bar") else self.pal["accent"]
         self._set_slide_bg(slide, bg)
 
         if self.chrome.get("top_accent_bar"):

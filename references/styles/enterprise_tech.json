@@ -1,7 +1,7 @@
 {
-  "name": "huawei",
-  "display_name": "Huawei / Enterprise Tech Style (华为科技大厂风格)",
-  "description": "High-clarity structured enterprise brief style featuring disciplined signature red accents, carbon dark headers, modular zoned layouts, layered architectures, and explicit RAG governance.",
+  "name": "enterprise_tech",
+  "display_name": "Enterprise Tech / Big Tech Style (科技大厂风格)",
+  "description": "High-clarity structured big-tech executive brief style (drawing on Huawei-style operational rigor) featuring disciplined crimson accents, carbon dark headers, modular zoned layouts, layered architectures, rich operational charts, and RAG governance.",
   "palette": {
     "canvas": "#FFFFFF",
     "cover_bg": "#181B22",
@@ -23,11 +23,11 @@
     },
     "chart_series": [
       "#C7000B",
-      "#1D2129",
       "#165DFF",
-      "#6B7280",
-      "#9CA3AF",
-      "#009A29"
+      "#1D2129",
+      "#009A29",
+      "#E67700",
+      "#6B7280"
     ]
   },
   "typography": {

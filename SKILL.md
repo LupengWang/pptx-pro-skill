@@ -4,38 +4,45 @@ description: >-
   End-to-end executive PPTX presentation creation, styling, data visualization,
   and visual QA engine. Use whenever the user asks to create, redesign, polish,
   or convert content into PowerPoint (.pptx) slides or decks — including
-  McKinsey/MBB consulting decks, Huawei/enterprise tech briefs, brokerage/equity
-  research analysis slides, or any custom style described verbally or via
-  reference images/templates.
+  McKinsey/MBB consulting decks, enterprise big-tech briefs (科技大厂风格),
+  brokerage/equity research analysis slides, or any custom style described
+  verbally or via reference images/templates.
 ---
 
 # PPTX-Pro: Executive Slide Generation & Style System
 
 Generate boardroom-ready `.pptx` presentations with consulting-grade storytelling,
-exact visual hierarchy, publication-quality charts, proper CJK + Latin typography,
-and closed-loop visual self-verification.
+high data-visualization density, exact visual hierarchy, proper CJK + Latin
+typography, and closed-loop visual self-verification.
 
 ## Core Design Philosophy
 
 1. **Content & Structure First, Code Second**: Never jump straight into writing
    slide code. Always design the storyline (SCQA / Pyramid Principle), slide
    blueprint, and visual rhythm before generating a single shape.
-2. **Design-Token Driven Styling (Preset + Dynamic)**: Every deck is compiled
+2. **Chart & Visual Ratio Discipline (30%–80% Rule)**:
+   - **Deck-Level Chart Coverage**: Across all content slides (excluding Cover
+     and Section Dividers), **30% to 80% of slides MUST feature substantive data
+     charts or visual exhibits** (waterfall, combo bar+line, multi-series line
+     trend, horizontal bar, grouped/stacked bar, scatter/bubble, donut
+     breakdown, funnel, heatmap, valuation football field, radar, or layered
+     architecture/matrix diagrams). Pure text/bullet slides must stay rare.
+   - **Slide-Level Visual Area Ratio**: On every visual/chart slide, the chart
+     or diagram itself should occupy **30% to 80% of the slide's safe content
+     area** — never shrink charts into tiny postage stamps surrounded by walls
+     of prose, and never crowd out titles/takeaways.
+3. **Design-Token Driven Styling (Preset + Dynamic)**: Every deck is compiled
    against an explicit `StyleToken` JSON — either a flagship preset
-   (`mckinsey`, `huawei`, `brokerage`, `keynote_dark`), an extracted corporate
-   template (`extract_style.py`), or a **dynamically compiled custom token**
-   synthesized from the user's verbal style description.
-3. **Zero "Wall of Text"**: Every slide must have a clear visual anchor (chart,
-   structured table, matrix, architecture stack, timeline, or KPI cards) and
-   follow strict text capacity budgets. Never repeat the same layout 3+ slides
-   in a row.
+   (`mckinsey`, `enterprise_tech`, `brokerage`, `keynote_dark`), an extracted
+   corporate template (`extract_style.py`), or a **dynamically compiled custom
+   token** synthesized from the user's verbal style description.
 4. **Dual-Script Typography Discipline**: Always write both `<a:latin>` and
    `<a:ea>` (East Asian) font tags in OOXML so Chinese/Japanese/Korean text
    never falls back to default serif fonts (SimSun/宋体).
 5. **Closed-Loop Render → Lint → Visual QA**: Never deliver a `.pptx` blindly.
-   Always run automated structural linting (`qa_inspector.py`), render slides
-   to PNGs (`render_slides.py`), inspect the rendered images visually, and fix
-   every overlap, clipping, contrast, or spacing flaw before delivery.
+   Always run automated structural & chart-ratio linting (`qa_inspector.py`),
+   render slides to PNGs (`render_slides.py`), inspect the rendered images
+   visually, and fix every defect before delivery.
 
 ---
 
@@ -46,12 +53,12 @@ Follow these phases in order for every presentation task:
 ### Phase 1: Brief & Style Resolution
 
 Determine 4 essentials (infer sensibly if obvious; ask briefly only if critically ambiguous):
-- **Audience & Objective**: Executive decision? Technical review? Investor pitch? Industry research?
+- **Audience & Objective**: Executive decision? Business review? Technical architecture? Investor pitch? Industry research?
 - **Slide Count & Language**: Target length and language (`zh`, `en`, or bilingual).
 - **Style Source** — choose one of three paths:
   1. **Flagship Preset**: Load from `references/styles/`:
      - `mckinsey.json` — 麦肯锡 / MBB 咨询风格 (Read [style-presets.md](./references/style-presets.md))
-     - `huawei.json` — 华为 / 科技大厂胶片风格 (Read [style-presets.md](./references/style-presets.md))
+     - `enterprise_tech.json` — 科技大厂风格，参考华为等头部科技大厂经营汇报与架构胶片规范 (Read [style-presets.md](./references/style-presets.md))
      - `brokerage.json` — 券商研报 / 投行分析风格 (Read [style-presets.md](./references/style-presets.md))
      - `keynote_dark.json` — 极简发布会 / 暗黑视觉风格
   2. **Verbal / Custom Style Description**: If the user describes a style verbally
@@ -66,19 +73,21 @@ Determine 4 essentials (infer sensibly if obvious; ask briefly only if criticall
        its palette, typography, chrome, and card grammar into a `StyleToken` JSON
        using [dynamic-style-compiler.md](./references/dynamic-style-compiler.md).
 
-### Phase 2: Storyline & Slide Blueprint
+### Phase 2: Storyline, Chart Allocation & Slide Blueprint
 
-Draft a slide-by-slide plan (in your scratchpad or briefly confirmed with the user for large decks):
+Draft a slide-by-slide blueprint before coding:
 - **Horizontal Flow Test**: Read ONLY the slide titles from Slide 2 to the final
-  slide. Together they should tell the complete executive story (especially for
-  McKinsey, Huawei, and Brokerage styles where **Action Titles / 结论先行** are mandatory).
-- **Layout Diversity Map**: Assign a distinct layout archetype to each slide from
-  [layout-cookbook.md](./references/layout-cookbook.md) (Cover, Executive Summary,
-  KPI Dashboard, Chart + Takeaway, Comparison Table, 2×2 Matrix, Layered
-  Architecture, Process/Chevron Flow, Roadmap/Timeline, Valuation/Financial Exhibit,
-  Two-Column Synthesis, etc.).
-- **Data & Source Inventory**: Identify every chart type (native editable chart vs.
-  300-DPI Matplotlib exhibit) and footnote/source attribution.
+  slide. Together they should tell the complete executive story (**Action Titles /
+  结论先行**).
+- **Chart Ratio Check (30%–80%)**: Verify that **30%–80%** of planned content
+  slides have a dedicated data chart or quantitative exhibit, and that each
+  visual slide allocates **30%–80%** of its content area to visuals (see
+  [layout-cookbook.md](./references/layout-cookbook.md)).
+- **Layout Diversity Map**: Assign varied layout archetypes so no 3 consecutive
+  slides share the exact same layout.
+- **Data & Source Inventory**: Choose the right chart type for each analytical
+  claim (avoid defaulting everything to plain bar charts!) and prepare explicit
+  source citations.
 
 ### Phase 3: Environment Check
 
@@ -98,44 +107,46 @@ still run `scripts/qa_inspector.py` (pure Python, zero external binary dependenc
 
 Use the bundled toolkit in `scripts/` (paths relative to this skill directory):
 
-1. **Generate High-DPI Exhibits (when advanced charts are needed)**:
-   Use `scripts/chart_studio.py` (`ChartStudio(style)`) for consulting/financial charts
-   that native PowerPoint handles poorly or inconsistently:
-   - Waterfall / Bridge (`waterfall`)
-   - Dual-Axis Revenue + Margin Combo (`combo_bar_line`)
-   - Horizontal Ranked Bar with Direct Labels & Benchmark (`horizontal_bar`)
-   - 100% Stacked Composition Bar (`stacked_100`)
-   - Grouped Column with Growth/Delta Callouts (`grouped_bar`)
-   - Valuation Football Field (`football_field`)
-   - Radar / Multi-Dimensional Comparison (`radar`)
-   - All charts automatically inherit the active `StyleToken` colors, use 300 DPI
-     transparent backgrounds, and auto-detect installed CJK fonts.
+1. **Generate High-DPI Data Charts (`scripts/chart_studio.py` — 12 Chart Types)**:
+   Use `ChartStudio(style)` for crisp 300-DPI transparent charts matched to the
+   active `StyleToken` with automatic CJK font discovery:
+   - `waterfall` — Profit / revenue / cost bridge
+   - `combo_bar_line` — Dual-axis Revenue/Volume bar + YoY%/Margin line (with optional forecast shading)
+   - `line_trend` — Multi-series trend curve with direct end labels & target/forecast band
+   - `horizontal_bar` — Ranked horizontal bar with focal highlight & benchmark line
+   - `grouped_bar` — Multi-period grouped column chart with optional CAGR callout
+   - `stacked_100` — 100% composition stacked bar with direct segment percentages
+   - `donut_breakdown` — Executive ring/donut mix chart with center hero metric
+   - `scatter_quadrant` — 2D bubble/scatter positioning chart with quadrant crosshairs & direct labels
+   - `funnel` — Conversion / pipeline funnel with stage-to-stage conversion rates
+   - `heatmap_matrix` — Annotated sensitivity or multi-dimensional matrix heatmap (e.g., DCF WACC vs g)
+   - `football_field` — Multi-method valuation range chart with current price line
+   - `radar` — Multi-dimensional capability / competitive benchmark spider chart
 
 2. **Build the `.pptx` with `scripts/deck_engine.py` (`DeckBuilder`)**:
-   - Initialize: `deck = DeckBuilder(style="mckinsey")` (or pass a path to a
-     custom `.json` file or a Python `dict` compiled in Phase 1).
+   - Initialize: `deck = DeckBuilder(style="mckinsey")` (or `"enterprise_tech"`,
+     `"brokerage"`, `"keynote_dark"`, a custom `.json` path, or a compiled Python `dict`).
    - Every slide uses the 16:9 precision grid (`13.333" × 7.5"`), safe content
      zone (`deck.content_rect()`), and automatic chrome (kicker, action title,
      subtitle/tracker, divider, source footnote, brand/confidentiality label, slide #).
    - Use native editable charts (`deck.add_native_chart(...)`) when the user
-     explicitly wants editable Excel-backed charts for simple bar/line/pie data;
-     use `ChartStudio` PNGs when precision financial/consulting visual polish
-     (waterfall, football field, dual-axis, tight CJK annotations) matters most.
+     explicitly requests editable Excel-backed PowerPoint charts; use `ChartStudio`
+     for executive visual precision and advanced chart types.
 
 ### Phase 5: Automated QA & Visual Inspection Loop (Mandatory)
 
 Never skip this phase! Run both programmatic QA and visual inspection:
 
-1. **Run Structural & Overflow QA**:
+1. **Run Structural, Overflow & Chart-Ratio QA**:
    ```bash
    python3 scripts/qa_inspector.py output.pptx
    ```
-   Inspect all `FAIL` and `WARN` diagnostics:
-   - Bounding-box overlaps between sibling content elements
-   - Shapes extending outside slide bounds or colliding with header/footer zones
-   - CJK-aware text overflow estimates (text taller than its box)
-   - Missing `<a:ea>` East Asian font tags on CJK text
-   - Font sizes below readability floors (`< 9pt` body, `< 7.5pt` footnotes)
+   Verify all metrics & diagnostics:
+   - **Chart/Visual Slide Ratio** is within **30%–80%** (and per-slide visual area on visual slides is within **30%–80%**)
+   - Zero bounding-box overlaps between sibling content elements
+   - Zero canvas boundary clipping
+   - Zero CJK text overflow warnings and zero missing `<a:ea>` font tags
+   - Readable font sizes and clear contrast
 
 2. **Render Slides to PNG + Contact Sheet**:
    ```bash
@@ -144,43 +155,41 @@ Never skip this phase! Run both programmatic QA and visual inspection:
    This produces `slide-01.png`, `slide-02.png`, ... and `contact_sheet.png`.
 
 3. **Visually Inspect Rendered Images**:
-   - Open `contact_sheet.png` first to evaluate overall rhythm, color consistency,
-     whitespace balance, and style fidelity across the entire deck.
-   - Open individual `slide-XX.png` files (especially dense charts, tables,
-     matrices, and architecture diagrams) using your image-viewing capability and
+   - Open `contact_sheet.png` first to evaluate visual/chart ratio, rhythm,
+     color consistency, whitespace balance, and style fidelity across the deck.
+   - Open individual `slide-XX.png` files using your image-viewing capability and
      check against [visual-qa-checklist.md](./references/visual-qa-checklist.md).
 
 4. **Fix & Re-Verify**:
-   - Fix any visual defect (tighten copy, widen column, adjust font size, refine
-     chart margins, rebalance whitespace) directly in the generator script,
-     re-run generation + `qa_inspector.py` + `render_slides.py`, and re-inspect
-     until every slide passes cleanly.
+   - Fix any defect (add charts if visual ratio < 30%, enlarge undersized charts,
+     tighten copy, adjust spacing) in the generator script, re-run generation +
+     `qa_inspector.py` + `render_slides.py`, and re-inspect until clean.
 
 ### Phase 6: Clean Delivery
 
 - Deliver the final `.pptx` file at the requested path.
 - Remove temporary render folders/scratch PNGs unless the user asked to keep them.
-- Briefly summarize the deck structure, chosen/compiled style tokens, and any
-  assumptions made (e.g., illustrative placeholder figures clearly marked).
+- Briefly summarize the deck structure, chart coverage ratio, chosen/compiled
+  style tokens, and any illustrative data assumptions.
 
 ---
 
 ## Reference Map (Load On Demand)
 
-- **Flagship Style Playbooks** (McKinsey, Huawei, Brokerage, Keynote):
+- **Flagship Style Playbooks** (McKinsey, Enterprise Tech, Brokerage, Keynote):
   [references/style-presets.md](./references/style-presets.md)
 - **Verbal / Custom Style Compiler** (Translate any oral description or image into a `StyleToken`):
   [references/dynamic-style-compiler.md](./references/dynamic-style-compiler.md)
-- **Layout Cookbook & Capacity Budgets** (14 non-bullet layouts + CJK/Latin density limits):
+- **Layout Cookbook & Visual-Area Budgets** (14 non-bullet layouts + 30%–80% visual ratio targets):
   [references/layout-cookbook.md](./references/layout-cookbook.md)
 - **Visual QA Checklist**:
   [references/visual-qa-checklist.md](./references/visual-qa-checklist.md)
 - **Style Token Schema & Presets**:
-  `references/styles/schema.json`, `mckinsey.json`, `huawei.json`, `brokerage.json`, `keynote_dark.json`
+  `references/styles/schema.json`, `mckinsey.json`, `enterprise_tech.json`, `brokerage.json`, `keynote_dark.json`
 - **Executable Scripts**:
   - `scripts/deck_engine.py` — Design-token PPTX engine (`DeckBuilder`)
-  - `scripts/chart_studio.py` — 300-DPI theme-matched chart generator (`ChartStudio`)
-  - `scripts/qa_inspector.py` — Automated OOXML layout & typography linter
+  - `scripts/chart_studio.py` — 300-DPI 12-type theme-matched chart generator (`ChartStudio`)
+  - `scripts/qa_inspector.py` — Automated OOXML layout, typography & chart-ratio linter
   - `scripts/render_slides.py` — LibreOffice + Poppler slide PNG & contact sheet renderer
   - `scripts/extract_style.py` — Extract `StyleToken` JSON from an existing `.pptx`
 - **Reference Example**:

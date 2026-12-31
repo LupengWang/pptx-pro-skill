@@ -269,19 +269,71 @@ def inspect_pptx(pptx_path: str | Path) -> Dict[str, Any]:
         fails = sum(1 for it in s_issues if it.severity == "FAIL")
         warns = sum(1 for it in s_issues if it.severity == "WARN")
         status = "FAIL" if fails > 0 else ("WARN" if warns > 0 else "PASS")
+
+        # Visual / Chart area measurement relative to standard content zone (~12.1" x 5.65" = 68.4 sq in)
+        content_zone_area = max(1.0, (slide_w - 1.2) * (slide_h - 1.85))
+        chart_or_img_boxes = [b for b in content_boxes if b.kind in ("chart", "image")]
+        table_boxes = [b for b in content_boxes if b.kind == "table"]
+        chart_area = sum(b.w * b.h for b in chart_or_img_boxes)
+        visual_area = chart_area + sum(b.w * b.h for b in table_boxes)
+        chart_area_pct = min(1.0, chart_area / content_zone_area)
+        visual_area_pct = min(1.0, visual_area / content_zone_area)
+
+        # Heuristic: skip Cover (slide 1) and sparse Section Dividers (<=4 content elements, no chart/table)
+        is_content_slide = (s_idx > 1) and (len(content_boxes) > 4 or len(chart_or_img_boxes) > 0 or len(table_boxes) > 0)
+        has_chart = len(chart_or_img_boxes) > 0
+
+        if is_content_slide and has_chart and chart_area_pct < 0.25 and visual_area_pct < 0.30:
+            issues.append(Issue(
+                slide=s_idx,
+                severity="WARN",
+                category="undersized_chart",
+                message=f"Chart visual area is small ({chart_area_pct*100:.0f}% of content zone; target 30%-80%).",
+            ))
+            warns += 1
+            if status == "PASS":
+                status = "WARN"
+
         slide_summaries.append({
             "slide": s_idx,
             "status": status,
+            "is_content_slide": is_content_slide,
+            "has_chart": has_chart,
+            "chart_area_pct": round(chart_area_pct * 100.0, 1),
+            "visual_area_pct": round(visual_area_pct * 100.0, 1),
             "content_elements": len(content_boxes),
             "fails": fails,
             "warns": warns,
         })
+
+    # Deck-level 30%-80% chart slide coverage check
+    content_slides = [s for s in slide_summaries if s["is_content_slide"]]
+    chart_slides = [s for s in content_slides if s["has_chart"]]
+    chart_slide_ratio = (len(chart_slides) / len(content_slides)) if content_slides else 0.0
+
+    if len(content_slides) >= 2 and chart_slide_ratio < 0.30:
+        issues.append(Issue(
+            slide=0,
+            severity="WARN",
+            category="low_chart_ratio",
+            message=f"Deck chart slide ratio is {chart_slide_ratio*100:.0f}% ({len(chart_slides)}/{len(content_slides)} content slides); target 30%-80%.",
+        ))
+    elif len(content_slides) >= 4 and chart_slide_ratio > 0.85:
+        issues.append(Issue(
+            slide=0,
+            severity="WARN",
+            category="high_chart_ratio",
+            message=f"Deck chart slide ratio is {chart_slide_ratio*100:.0f}% ({len(chart_slides)}/{len(content_slides)} content slides); target 30%-80% to preserve framing/roadmap balance.",
+        ))
 
     total_fails = sum(1 for it in issues if it.severity == "FAIL")
     total_warns = sum(1 for it in issues if it.severity == "WARN")
     return {
         "file": str(pptx_path),
         "slide_count": len(prs.slides),
+        "content_slide_count": len(content_slides),
+        "chart_slide_count": len(chart_slides),
+        "chart_slide_ratio_pct": round(chart_slide_ratio * 100.0, 1),
         "dimensions_in": [round(slide_w, 3), round(slide_h, 3)],
         "overall": "FAIL" if total_fails > 0 else ("WARN" if total_warns > 0 else "PASS"),
         "total_fails": total_fails,
@@ -292,7 +344,7 @@ def inspect_pptx(pptx_path: str | Path) -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Inspect a .pptx deck for layout, overflow, and CJK font issues.")
+    parser = argparse.ArgumentParser(description="Inspect a .pptx deck for layout, overflow, chart-ratio, and CJK font issues.")
     parser.add_argument("pptx", help="Path to the .pptx file")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     parser.add_argument("--strict", action="store_true", help="Exit with code 1 if any FAIL exists")
@@ -303,15 +355,21 @@ def main() -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print(f"=== PPTX-Pro QA Report: {report['file']} ===")
-        print(f"Slides: {report['slide_count']} | Canvas: {report['dimensions_in'][0]}x{report['dimensions_in'][1]} in | Overall: {report['overall']} (FAIL={report['total_fails']}, WARN={report['total_warns']})")
+        print(
+            f"Slides: {report['slide_count']} | Chart Slides: {report['chart_slide_count']}/{report['content_slide_count']} "
+            f"({report['chart_slide_ratio_pct']}%, target 30%-80%) | Overall: {report['overall']} "
+            f"(FAIL={report['total_fails']}, WARN={report['total_warns']})"
+        )
         for s in report["slides"]:
-            print(f"  Slide {s['slide']:02d}: [{s['status']}] elements={s['content_elements']} fails={s['fails']} warns={s['warns']}")
+            vis_note = f"visual={s['visual_area_pct']}%" if s["is_content_slide"] else "cover/divider"
+            print(f"  Slide {s['slide']:02d}: [{s['status']}] {vis_note} elements={s['content_elements']} fails={s['fails']} warns={s['warns']}")
         if report["issues"]:
             print("\nDiagnostics:")
             for it in report["issues"]:
-                print(f"  - Slide {it['slide']:02d} [{it['severity']}] ({it['category']}): {it['message']}")
+                loc = f"Slide {it['slide']:02d}" if it["slide"] > 0 else "Deck"
+                print(f"  - {loc} [{it['severity']}] ({it['category']}): {it['message']}")
         else:
-            print("\nNo structural, overlap, overflow, or CJK font issues detected.")
+            print("\nNo structural, overlap, overflow, chart-ratio, or CJK font issues detected.")
 
     if args.strict and report["total_fails"] > 0:
         return 1

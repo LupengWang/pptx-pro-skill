@@ -468,3 +468,271 @@ class ChartStudio:
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=min(3, len(series_dict)),
                   frameon=False, fontsize=8.8, labelcolor=self.ink)
         return self._save(fig, output_path)
+
+    # -----------------------------------------------------------------------
+    # 8. Multi-Series Line Trend with Direct End Labels & Forecast Shading
+    # -----------------------------------------------------------------------
+
+    def line_trend(
+        self,
+        categories: Sequence[str],
+        series_dict: Dict[str, Sequence[float]],
+        output_path: Union[str, Path],
+        unit: str = "",
+        forecast_start_idx: Optional[int] = None,
+        target_line: Optional[float] = None,
+        target_label: Optional[str] = None,
+        figsize: Tuple[float, float] = (6.8, 3.9),
+    ) -> Path:
+        fig, ax = self._new_fig(figsize)
+        x = np.arange(len(categories))
+        all_vals: List[float] = []
+        halo = dict(boxstyle="round,pad=0.12", facecolor=self.pal["canvas"], edgecolor="none", alpha=0.88)
+
+        for idx, (name, vals) in enumerate(series_dict.items()):
+            all_vals.extend(vals)
+            col = self.series[idx % len(self.series)]
+            lw = 2.5 if idx == 0 else 1.9
+            ax.plot(x, vals, color=col, marker="o", markersize=5.2, linewidth=lw, label=name, zorder=4)
+            # Annotate start, peak/end values cleanly
+            for xi in (0, len(vals) - 1):
+                ax.text(xi, vals[xi], f" {vals[xi]:.1f}{unit}", ha="left" if xi == len(vals) - 1 else "right",
+                        va="center", fontsize=8.5, fontweight="bold" if idx == 0 else "normal",
+                        color=col, bbox=halo, zorder=5)
+
+        if forecast_start_idx is not None and 0 < forecast_start_idx < len(categories):
+            ax.axvspan(forecast_start_idx - 0.5, len(categories) - 0.5,
+                       color=self.pal["highlight_row"], alpha=0.45, zorder=1)
+            ax.axvline(forecast_start_idx - 0.5, color=self.muted, linestyle=":", linewidth=1.0, zorder=2)
+
+        if target_line is not None:
+            ax.axhline(target_line, color=self.pal["accent"], linestyle="--", linewidth=1.2, zorder=3)
+            ax.text(0.02, target_line, target_label or f"目标 {target_line}{unit}",
+                    va="bottom", ha="left", fontsize=8.4, fontweight="bold", color=self.pal["accent"], bbox=halo)
+
+        vmin, vmax = (min(all_vals), max(all_vals)) if all_vals else (0.0, 1.0)
+        span = max(1.0, vmax - vmin)
+        ax.set_ylim(max(0.0, vmin - span * 0.22) if vmin >= 0 else vmin - span * 0.2, vmax + span * 0.24)
+        ax.set_xlim(-0.55, len(categories) - 0.15)
+        ax.set_xticks(x)
+        ax.set_xticklabels(categories, fontsize=9.0, color=self.ink)
+        self._clean_axes(ax, show_y_grid=True, hide_y_axis=False)
+        ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.13), ncol=min(4, len(series_dict)),
+                  frameon=False, fontsize=8.8, labelcolor=self.ink)
+        return self._save(fig, output_path)
+
+    # -----------------------------------------------------------------------
+    # 9. Executive Donut Breakdown with Center Hero Metric
+    # -----------------------------------------------------------------------
+
+    def donut_breakdown(
+        self,
+        labels: Sequence[str],
+        values: Sequence[float],
+        output_path: Union[str, Path],
+        center_value: str = "",
+        center_label: str = "",
+        unit: str = "",
+        figsize: Tuple[float, float] = (5.8, 3.9),
+    ) -> Path:
+        fig, ax = self._new_fig(figsize)
+        total = max(sum(values), 1e-9)
+        colors = [self.series[i % len(self.series)] for i in range(len(labels))]
+
+        wedges, _ = ax.pie(
+            values,
+            colors=colors,
+            startangle=90,
+            counterclock=False,
+            wedgeprops=dict(width=0.38, edgecolor=self.pal["canvas"], linewidth=2.0),
+        )
+        ax.set(aspect="equal")
+
+        if center_value:
+            ax.text(0, 0.08 if center_label else 0.0, center_value, ha="center", va="center",
+                    fontsize=18, fontweight="bold", color=self.pal["primary"])
+        if center_label:
+            ax.text(0, -0.18, center_label, ha="center", va="center",
+                    fontsize=8.8, color=self.muted)
+
+        if unit == "%" and abs(total - 100.0) < 1.0:
+            legend_labels = [f"{lbl}  {v/total*100:.1f}%" for lbl, v in zip(labels, values)]
+        elif unit:
+            legend_labels = [f"{lbl}  {v/total*100:.1f}% ({v:,.1f}{unit})" for lbl, v in zip(labels, values)]
+        else:
+            legend_labels = [f"{lbl}  {v/total*100:.1f}%" for lbl, v in zip(labels, values)]
+        ax.legend(wedges, legend_labels, loc="center left", bbox_to_anchor=(0.98, 0.5),
+                  frameon=False, fontsize=9.0, labelcolor=self.ink)
+        return self._save(fig, output_path)
+
+    # -----------------------------------------------------------------------
+    # 10. 2D Scatter / Bubble Quadrant Positioning Chart
+    # -----------------------------------------------------------------------
+
+    def scatter_quadrant(
+        self,
+        points: Sequence[Dict[str, Any]],
+        output_path: Union[str, Path],
+        x_label: str = "",
+        y_label: str = "",
+        x_mid: Optional[float] = None,
+        y_mid: Optional[float] = None,
+        quad_labels: Optional[Sequence[str]] = None,
+        figsize: Tuple[float, float] = (7.0, 4.1),
+    ) -> Path:
+        """
+        points: [{'label': str, 'x': float, 'y': float, 'size': float (opt), 'highlight': bool (opt)}]
+        quad_labels: [Top-Right, Top-Left, Bottom-Left, Bottom-Right] (optional)
+        """
+        fig, ax = self._new_fig(figsize)
+        xs = [float(p["x"]) for p in points]
+        ys = [float(p["y"]) for p in points]
+        sizes = [float(p.get("size", 20)) for p in points]
+        s_max = max(sizes) if sizes else 1.0
+        scaled_s = [140 + 520 * (s / max(1e-6, s_max)) for s in sizes]
+
+        xm = x_mid if x_mid is not None else float(np.mean(xs))
+        ym = y_mid if y_mid is not None else float(np.mean(ys))
+
+        x_pad = max(1.0, (max(xs) - min(xs)) * 0.20)
+        y_span = max(1.0, max(ys) - min(ys))
+        ax.set_xlim(min(xs) - x_pad, max(xs) + x_pad)
+        ax.set_ylim(min(ys) - y_span * 0.24, max(ys) + y_span * 0.34)
+
+        ax.axvline(xm, color=self.border, linestyle="--", linewidth=1.1, zorder=1)
+        ax.axhline(ym, color=self.border, linestyle="--", linewidth=1.1, zorder=1)
+
+        halo = dict(boxstyle="round,pad=0.14", facecolor=self.pal["canvas"], edgecolor="none", alpha=0.82)
+        for p, sc in zip(points, scaled_s):
+            hl = bool(p.get("highlight", False))
+            col = self.pal["primary"] if hl else self.series[1]
+            ax.scatter(p["x"], p["y"], s=sc, color=col, alpha=0.85 if hl else 0.62,
+                       edgecolors=self.pal["canvas"], linewidth=1.4, zorder=4 if hl else 3)
+            ax.text(p["x"], p["y"] + y_span * 0.06, p["label"],
+                    ha="center", va="bottom", fontsize=8.8, fontweight="bold" if hl else "normal",
+                    color=self.pal["primary"] if hl else self.ink, bbox=halo, zorder=5)
+
+        if quad_labels and len(quad_labels) == 4:
+            x0, x1 = ax.get_xlim()
+            y0, y1 = ax.get_ylim()
+            coords = [(x1 - (x1 - x0) * 0.03, y1 - (y1 - y0) * 0.03, "right", "top"),
+                      (x0 + (x1 - x0) * 0.03, y1 - (y1 - y0) * 0.03, "left", "top"),
+                      (x0 + (x1 - x0) * 0.03, y0 + (y1 - y0) * 0.03, "left", "bottom"),
+                      (x1 - (x1 - x0) * 0.03, y0 + (y1 - y0) * 0.03, "right", "bottom")]
+            for lbl, (qx, qy, ha, va) in zip(quad_labels, coords):
+                ax.text(qx, qy, lbl, ha=ha, va=va, fontsize=8.5, fontweight="bold",
+                        color=self.muted, alpha=0.85)
+
+        ax.set_xlabel(x_label, fontsize=9.2, fontweight="bold", color=self.ink, labelpad=6)
+        ax.set_ylabel(y_label, fontsize=9.2, fontweight="bold", color=self.ink, labelpad=6)
+        self._clean_axes(ax, show_y_grid=False, hide_y_axis=False)
+        return self._save(fig, output_path)
+
+    # -----------------------------------------------------------------------
+    # 11. Conversion / Pipeline Funnel Chart
+    # -----------------------------------------------------------------------
+
+    def funnel(
+        self,
+        stages: Sequence[str],
+        values: Sequence[float],
+        output_path: Union[str, Path],
+        unit: str = "",
+        figsize: Tuple[float, float] = (6.6, 3.8),
+    ) -> Path:
+        fig, ax = self._new_fig(figsize)
+        n = len(stages)
+        vmax = max(values) if values else 1.0
+        y = np.arange(n)
+        all_int = all(float(v).is_integer() for v in values)
+
+        for i, (st, val) in enumerate(zip(stages, values)):
+            ratio = val / max(1e-9, vmax)
+            bar_ratio = max(0.18, ratio)
+            left = (1.0 - bar_ratio) / 2.0
+            col = self.series[min(i, len(self.series) - 1)]
+            ax.barh(i, bar_ratio, left=left, height=0.62, color=col, alpha=0.92, edgecolor="none", zorder=3)
+
+            txt_c = "#FFFFFF" if is_dark_color(col) else self.ink
+            val_str = f"{int(val):,}{unit}" if all_int else f"{val:,.1f}{unit}"
+            ax.text(0.5, i, val_str, ha="center", va="center",
+                    fontsize=9.5, fontweight="bold", color=txt_c, zorder=4)
+
+            if i > 0 and values[i - 1] > 0:
+                conv = val / values[i - 1] * 100.0
+                ax.text(1.03, i, f"转化 {conv:.1f}%", ha="left", va="center",
+                        fontsize=8.6, fontweight="bold", color=self.pal["primary"])
+            else:
+                ax.text(1.03, i, "基线 100%", ha="left", va="center",
+                        fontsize=8.4, color=self.muted)
+
+        ax.invert_yaxis()
+        ax.set_yticks(y)
+        ax.set_yticklabels(stages, fontsize=9.4, fontweight="bold", color=self.ink)
+        ax.set_xlim(0.0, 1.32)
+        for sp in ("top", "right", "bottom", "left"):
+            ax.spines[sp].set_visible(False)
+        ax.xaxis.set_visible(False)
+        ax.tick_params(axis="y", length=0, pad=6)
+        return self._save(fig, output_path)
+
+    # -----------------------------------------------------------------------
+    # 12. Annotated Sensitivity / Multi-Dimensional Heatmap Matrix
+    # -----------------------------------------------------------------------
+
+    def heatmap_matrix(
+        self,
+        row_labels: Sequence[str],
+        col_labels: Sequence[str],
+        matrix: Sequence[Sequence[float]],
+        output_path: Union[str, Path],
+        row_title: str = "",
+        col_title: str = "",
+        fmt: str = "{:.1f}",
+        highlight_cell: Optional[Tuple[int, int]] = None,
+        figsize: Tuple[float, float] = (6.6, 3.8),
+    ) -> Path:
+        from matplotlib.colors import LinearSegmentedColormap
+        import matplotlib.patches as patches
+
+        fig, ax = self._new_fig(figsize)
+        arr = np.array(matrix, dtype=float)
+        cmap = LinearSegmentedColormap.from_list(
+            "style_heat",
+            [self.pal["surface"], blend_hex(self.pal["primary"], "#FFFFFF", 0.45), self.pal["primary"]],
+        )
+        im = ax.imshow(arr, cmap=cmap, aspect="auto")
+
+        vmin, vmax = float(arr.min()), float(arr.max())
+        mid = (vmin + vmax) / 2.0
+        for r in range(arr.shape[0]):
+            for c in range(arr.shape[1]):
+                v = arr[r, c]
+                txt_c = "#FFFFFF" if v >= mid else self.ink
+                is_hl = (highlight_cell is not None and highlight_cell == (r, c))
+                ax.text(c, r, fmt.format(v), ha="center", va="center",
+                        fontsize=9.5, fontweight="bold" if is_hl else "normal", color=txt_c)
+                if is_hl:
+                    rect = patches.Rectangle((c - 0.48, r - 0.48), 0.96, 0.96,
+                                             fill=False, edgecolor=self.pal["accent"], linewidth=2.4, zorder=5)
+                    ax.add_patch(rect)
+
+        ax.set_xticks(np.arange(len(col_labels)))
+        ax.set_yticks(np.arange(len(row_labels)))
+        ax.set_xticklabels(col_labels, fontsize=9.0, color=self.ink)
+        ax.set_yticklabels(row_labels, fontsize=9.0, color=self.ink)
+        ax.xaxis.tick_top()
+        if col_title:
+            ax.set_xlabel(col_title, fontsize=9.0, fontweight="bold", color=self.pal["primary"], labelpad=6)
+            ax.xaxis.set_label_position("top")
+        if row_title:
+            ax.set_ylabel(row_title, fontsize=9.0, fontweight="bold", color=self.pal["primary"], labelpad=6)
+
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_xticks(np.arange(len(col_labels) + 1) - 0.5, minor=True)
+        ax.set_yticks(np.arange(len(row_labels) + 1) - 0.5, minor=True)
+        ax.grid(which="minor", color=self.pal["canvas"], linestyle="-", linewidth=2.0)
+        ax.tick_params(which="minor", bottom=False, left=False, top=False)
+        ax.tick_params(which="major", length=0, pad=5)
+        return self._save(fig, output_path)
